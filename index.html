@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPS Checker — Can my installer self-certify?</title>
+<meta name="description" content="Self-assessment tool: can your installer self-certify your work under a Competent Person Scheme (CPS), or do you need Building Control?">
+<style>
+  :root {
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #5a5a5a;
+    --ink-faint: #8a8580;
+    --rule: #d8d2c4;
+    --hair: #ebe7dc;
+    --accent: #2d5a5a;
+    --accent-hover: #1e4040;
+    --accent-soft: #eef3f2;
+    --success: #3d6b4a;
+    --success-bg: #f0f5f1;
+    --warn: #a66425;
+    --warn-bg: #faf3eb;
+    --negative: #8b2c2c;
+    --negative-bg: #f7eded;
+    --shadow: 0 1px 0 rgba(26,26,26,0.04), 0 2px 12px rgba(26,26,26,0.05);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+    font-feature-settings: "ss01", "kern";
+  }
+  h1, h2, h3, h4 {
+    font-family: ui-serif, Georgia, "Times New Roman", "Cambria", serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:hover { color: var(--accent-hover); }
+
+  button, input, label { font: inherit; }
+  button:focus-visible, label:has(input:focus-visible), a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* ── masthead ── */
+  header.masthead {
+    border-bottom: 1px solid var(--hair);
+    background: var(--bg);
+  }
+  header.masthead .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 22px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header.masthead .mark {
+    font-family: ui-serif, Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  header.masthead .ref {
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.masthead .home {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* ── layout ── */
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .hero { margin: 16px 0 40px; }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px 0;
+  }
+  h1 { font-size: 38px; margin: 0 0 14px 0; }
+  .hero p.lead {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  /* ── breadcrumb ── */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .crumb {
+    background: var(--card);
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--ink-faint);
+    border: 1px solid var(--hair);
+  }
+  .crumb.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ── panel ── */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 4px;
+    padding: 32px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 540px) { .panel { padding: 22px 18px; } }
+  .step-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    color: var(--ink-faint);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .step-meta .branch-tag { color: var(--accent); }
+  .step-title { font-size: 26px; margin: 0 0 8px 0; }
+  .step-help {
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin-bottom: 22px;
+    max-width: 56ch;
+  }
+
+  /* ── option grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .opt {
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 16px 18px;
+    text-align: left;
+    transition: border-color 120ms, background 120ms, transform 80ms;
+    font-family: inherit;
+    color: var(--ink);
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.4;
+  }
+  .opt:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .opt:active { transform: translateY(1px); }
+  .opt-icon { font-size: 20px; line-height: 1; margin-bottom: 6px; opacity: 0.85; }
+  .opt-label { font-weight: 600; color: var(--ink); }
+  .opt-sub { font-size: 13px; color: var(--ink-soft); font-weight: 400; }
+
+  /* ── verdict ── */
+  .verdict {
+    border-radius: 4px;
+    padding: 32px;
+    margin-bottom: 16px;
+    border: 1px solid var(--rule);
+    border-left: 6px solid;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .verdict.green { border-left-color: var(--success); background: var(--success-bg); }
+  .verdict.amber { border-left-color: var(--warn); background: var(--warn-bg); }
+  .verdict.red   { border-left-color: var(--negative); background: var(--negative-bg); }
+  .verdict-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .verdict.green .verdict-label { color: var(--success); }
+  .verdict.amber .verdict-label { color: var(--warn); }
+  .verdict.red   .verdict-label { color: var(--negative); }
+  .verdict-headline {
+    font-size: 26px;
+    margin: 0 0 12px 0;
+    line-height: 1.25;
+  }
+  .verdict.green .verdict-headline { color: var(--success); }
+  .verdict.amber .verdict-headline { color: var(--warn); }
+  .verdict.red   .verdict-headline { color: var(--negative); }
+  .verdict-summary { font-size: 16px; color: var(--ink); margin: 0; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  @media (max-width: 540px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-block {
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 3px;
+    padding: 14px 16px;
+  }
+  .meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .meta-content { font-size: 14px; line-height: 1.55; }
+  ul.tight { margin: 0; padding-left: 18px; }
+  ul.tight li { margin-bottom: 4px; font-size: 14px; line-height: 1.5; }
+
+  .citations {
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .citations-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .citations ul { margin: 0; padding-left: 18px; }
+  .citations li {
+    margin-bottom: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .caveat-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid var(--warn);
+    border-left-width: 3px;
+    border-radius: 0 3px 3px 0;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .caveat-row .cv-icon { flex-shrink: 0; font-size: 18px; }
+
+  /* ── buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    padding: 11px 22px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 3px;
+    transition: background 120ms, border-color 120ms;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+  button.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.btn.secondary {
+    background: #fff;
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+  button.btn.secondary:hover { background: var(--bg); border-color: var(--ink); }
+
+  /* ── disclaimer ── */
+  .disclaimer {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn);
+    border-left-width: 3px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--ink);
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* ── footer ── */
+  footer.site {
+    border-top: 1px solid var(--hair);
+    padding: 32px 24px;
+    margin-top: 60px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+  footer.site .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  footer.site p { margin: 0 0 8px 0; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    header.masthead, footer.site, .btn-row, .step-meta { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .verdict, .panel, .meta-block, .citations { break-inside: avoid; box-shadow: none; }
+  }
+
+  .hidden { display: none !important; }
+  .small { font-size: 13px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mark">Can&nbsp;my&nbsp;installer&nbsp;self-certify?</div>
+    <div>
+      <a class="home" href="https://cowballwong.github.io/uk-regs-tools/">← All tools</a>
+      <span class="ref" style="margin-left: 16px;">CPS · BR 2010 Sch 3</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero" id="hero">
+    <p class="eyebrow">UK Building Regulations · Self-Assessment</p>
+    <h1>Can my installer self-certify under a Competent Person Scheme?</h1>
+    <p class="lead">Tells you whether your installer can certify their own work under a recognised Competent Person Scheme (CPS), or whether you still need to involve Building Control. Covers Building Regulations 2010 Regs 20 + 20A and Schedule 3 schemes (England).</p>
+  </div>
+
+  <div id="app"></div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><strong>This is general guidance, not legal advice.</strong> CPS scope is set by the scheme operator and can change; always verify on the official register before relying on a scheme. Higher-Risk Buildings under the Building Safety Act 2022 follow a separate regime via the Building Safety Regulator — CPS is never a substitute for Gateway 2.</p>
+    <p class="small">Sources: Building Act 1984 Sch 1 ¶4A · Building Regulations 2010 Regs 20 + 20A · BR 2010 Schedule 3 (current schemes). Open source — <a href="https://github.com/cowballwong/uk-cps-checker" rel="noopener">github.com/cowballwong/uk-cps-checker</a>. MIT licensed. No tracking, no cookies.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- Reference data ---------- */
+
+const SCHEME_INFO = {
+  fensa:     { name: 'FENSA', url: 'https://www.fensa.org.uk' },
+  certass:   { name: 'CERTASS', url: 'https://www.certass.co.uk' },
+  gassafe:   { name: 'Gas Safe Register', url: 'https://www.gassaferegister.co.uk' },
+  niceic:    { name: 'NICEIC / NAPIT / ELECSA / BESCA / Stroma', url: 'https://www.niceic.com' },
+  hetas:     { name: 'HETAS', url: 'https://www.hetas.co.uk' },
+  oftec:     { name: 'OFTEC', url: 'https://www.oftec.org' },
+  mcs:       { name: 'MCS', url: 'https://mcscertified.com' },
+  aphc:      { name: 'APHC / CIPHE / BESCA', url: 'https://www.aphc.co.uk' },
+  refcom:    { name: 'REFCOM (F-Gas)', url: 'https://www.refcom.org.uk' }
+};
+
+const COMMON_CITATIONS = [
+  'Building Act 1984 — Sch. 1, ¶ 4A (CPS-enabling power)',
+  'Building Regulations 2010 — Regs 20 & 20A; Schedule 3 (current schemes)'
+];
+
+const HRB_CAVEAT = {
+  icon: '⚠',
+  text: 'For Higher-Risk Buildings (BSA 2022): CPS is NOT a substitute for Gateway 2 or 3. Any CPS-eligible work must be folded into the BSR Gateway application.'
+};
+const LBC_CAVEAT = {
+  icon: '⊕',
+  text: 'For Listed Buildings or Conservation Areas: a CPS certificate does NOT discharge Listed Building Consent or Conservation Area Consent (Planning (LBCA) Act 1990). Confirm planning consent before relying on any compliance route.'
+};
+const FGAS_CAVEAT = {
+  icon: '∗',
+  text: 'F-Gas regime (REFCOM) runs in parallel for any refrigerant work. Neither route discharges the other.'
+};
+
+const CATEGORIES = [
+  { id: 'windows',   icon: '⌹', label: 'Windows & Doors',          sub: 'Replacement glazing, doors, rooflights' },
+  { id: 'gas',       icon: '⛢', label: 'Gas Boiler / Heating',     sub: 'Gas appliances, flues, heating systems' },
+  { id: 'electrical',icon: '⚡', label: 'Electrical',                sub: 'Circuits, fixed wiring, fire alarm, EV chargers' },
+  { id: 'mcs',       icon: '☀', label: 'Microgeneration',          sub: 'Solar PV · heat pumps · biomass' },
+  { id: 'aircon',    icon: '❄', label: 'Air-Con / Refrigeration',  sub: 'Splits / VRF / heat pumps with refrigerant' },
+  { id: 'solidfuel', icon: '◬', label: 'Solid Fuel / Wood-Burner', sub: 'Stoves, biomass, chimneys, flues' },
+  { id: 'oil',       icon: '◉', label: 'Oil-Fired Appliances',     sub: 'Tanks, oil boilers, oil-fired plant' },
+  { id: 'plumbing',  icon: '⌬', label: 'Plumbing / Heating (non-gas)', sub: 'Wet systems, water hygiene, controls' }
+];
+
+const BUILDING_TYPES = [
+  { id: 'dwelling', icon: '⌂', label: 'Dwelling',           sub: 'House / flat — sole residence' },
+  { id: 'office',   icon: '▢', label: 'Office / Commercial', sub: 'Office, retail, light commercial' },
+  { id: 'mixed',    icon: '▤', label: 'Mixed-Use',           sub: 'Commercial with residential element' },
+  { id: 'hrb',      icon: '▦', label: 'HRB (≥ 18m residential)', sub: 'BSA 2022 Higher-Risk Building' },
+  { id: 'listed',   icon: '⊕', label: 'Listed / Conservation',   sub: 'LBC / CAC may apply' }
+];
+
+/* ---------- State ---------- */
+
+const ORDER = ['cat', 'b', 'q1', 'q2', 'q3'];
+let state = { cat: null, b: null, q1: null, q2: null, q3: null };
+
+function setState(k, v) {
+  state[k] = v;
+  const idx = ORDER.indexOf(k);
+  for (let i = idx + 1; i < ORDER.length; i++) state[ORDER[i]] = null;
+  saveState();
+  render();
+}
+
+function reset() {
+  state = { cat: null, b: null, q1: null, q2: null, q3: null };
+  saveState();
+  render();
+}
+
+function saveState() { try { localStorage.setItem('cps-checker-state', JSON.stringify(state)); } catch (e) {} }
+function loadState() {
+  try {
+    const s = localStorage.getItem('cps-checker-state');
+    if (s) state = Object.assign(state, JSON.parse(s));
+  } catch (e) {}
+}
+
+/* ---------- Verdict logic ---------- */
+
+function verdictForWindows() {
+  const b = state.b;
+  if (b === 'dwelling') {
+    return {
+      tier: 'green',
+      headline: 'CPS self-cert sufficient — FENSA / CERTASS path open',
+      summary: 'Replacement windows, doors and rooflights in dwellings are within FENSA / CERTASS scope. The registered installer self-certifies; certificate is issued to the owner within 30 days; the scheme operator notifies Building Control.',
+      scheme: ['fensa', 'certass'],
+      docs: [
+        'FENSA / CERTASS certificate within 30 days of completion',
+        'Installer registration verified on the live register',
+        'Keep the certificate with your property records'
+      ],
+      citations: [
+        ...COMMON_CITATIONS,
+        'BR 2010 Schedule 3 — FENSA / CERTASS scope (dwellings)'
+      ],
+      caveats: [
+        { icon: '⚠', text: 'FENSA self-excludes any work in buildings over 18 m — check before relying on the route.' }
+      ]
+    };
+  }
+  if (b === 'hrb') {
+    return {
+      tier: 'red',
+      headline: 'Building Control + Gateway 2 — CPS not available',
+      summary: 'For Higher-Risk Buildings, FENSA / CERTASS self-exclude buildings over 18 m. Window replacement folds into the BSR Gateway 2 application.',
+      scheme: [],
+      docs: [
+        'BSR Gateway 2 application via the HRB Building Control Body',
+        'Part L thermal performance evidence (non-domestic edition)',
+        'Part B fire-spread analysis (Reg 7(2) external wall combustibility)',
+        'Part Q / PAS 24 if security spec applies'
+      ],
+      citations: [
+        ...COMMON_CITATIONS,
+        'BSA 2022 + Building (Higher-Risk Buildings) (England) Regs 2023',
+        'BR 2010 Reg 7(2) — combustible materials'
+      ],
+      caveats: [HRB_CAVEAT]
+    };
+  }
+  return {
+    tier: 'red',
+    headline: 'Building Control required — FENSA / CERTASS do NOT cover non-dwellings',
+    summary: 'FENSA / CERTASS approved scope is dwellings only. Office, retail, mixed-use and listed buildings route via Building Notice or Full Plans.',
+    scheme: [],
+    docs: [
+      'Building Notice (faster) or Full Plans application',
+      'Part L thermal performance — non-domestic U-values',
+      'Part B fire (escape route windows; Reg 7(2) external wall combustibility over 18 m)',
+      'Part Q / PAS 24 if security relevant',
+      'Part M accessibility for openable lights at suitable heights'
+    ],
+    citations: [
+      ...COMMON_CITATIONS,
+      'BR 2010 Sch 3 — FENSA / CERTASS dwellings-only scope',
+      'AD L (non-domestic edition) · AD B · AD M · PAS 24'
+    ],
+    caveats: [
+      b === 'listed' ? LBC_CAVEAT : null,
+      b === 'mixed' ? { icon: '⊕', text: 'Mixed-use with residential element above 11 m — AD B 11 m residential combustibility guidance applies on the residential side.' } : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForGas() {
+  const b = state.b;
+  const replaceType = state.q1;
+  const knockOn = state.q2;
+  if (b === 'hrb') {
+    return {
+      tier: 'red',
+      headline: 'Building Control + Gateway 2 — fold into BSR application',
+      summary: 'For Higher-Risk Buildings, all building work goes through BSR Gateway 2; CPS does not provide a substitute path.',
+      scheme: ['gassafe'],
+      docs: [
+        'Gas Safe Commercial Heating engineer (still required for the gas work)',
+        'BSR Gateway 2 submission covering the wider building scope'
+      ],
+      citations: [...COMMON_CITATIONS, 'BSA 2022 + HRB regs', 'Gas Safety (Installation & Use) Regs 1998'],
+      caveats: [HRB_CAVEAT]
+    };
+  }
+  if (replaceType === 'like' && knockOn === 'none') {
+    const isCommercial = (b === 'office' || b === 'mixed');
+    return {
+      tier: 'green',
+      headline: isCommercial
+        ? 'Gas Safe (Commercial Heating) self-cert sufficient'
+        : 'Gas Safe self-cert sufficient',
+      summary: isCommercial
+        ? 'Like-for-like commercial boiler swap by a Gas Safe engineer registered for Commercial Heating may be self-certifiable. Verify category on the engineer\'s ID badge and the Gas Safe online register.'
+        : 'Like-for-like domestic boiler swap by a Gas Safe registered engineer is self-certifiable.',
+      scheme: ['gassafe'],
+      docs: [
+        'Gas Safe certificate to owner within 30 days',
+        'Engineer\'s registration verified on the live Gas Safe register',
+        isCommercial ? 'Commercial Heating qualification confirmed (not Domestic-only)' : null,
+        'Keep certificate with property records'
+      ].filter(Boolean),
+      citations: [
+        ...COMMON_CITATIONS,
+        'AD J — Combustion Appliances',
+        'Gas Safety (Installation & Use) Regs 1998'
+      ],
+      caveats: [
+        b === 'listed' ? LBC_CAVEAT : null,
+        { icon: '⚙', text: 'Boiler Plus (England, since Apr 2018) applies to gas boiler replacement: ≥ 92% ErP space-heating efficiency + time and temperature controls + one of FGHR / weather comp / load comp / smart control with automation.' }
+      ].filter(Boolean)
+    };
+  }
+  const knockOnLabels = {
+    structural: 'Part A (structural alteration — new opening, support, plinth)',
+    fire:       'Part B (fire compartmentation — new flue penetration, cavity barrier)',
+    drainage:   'Part H (drainage — condensate route alteration)',
+    partL:      'Part L (energy efficiency — wider system refurb, heat-loss recalc)',
+    multiple:   'Multiple BR Parts engaged'
+  };
+  return {
+    tier: 'amber',
+    headline: 'Gas Safe + Building Control both required',
+    summary: 'Gas Safe covers the gas-side work; the wider knock-on engages other Approved Document Parts which sit outside the Gas Safe self-cert scope.',
+    scheme: ['gassafe'],
+    docs: [
+      'Gas Safe certificate (gas appliance work)',
+      'Building Notice or Full Plans for the knock-on element',
+      `Knock-on engages: ${knockOnLabels[knockOn] || 'TBC'}`
+    ],
+    citations: [
+      ...COMMON_CITATIONS,
+      'AD J · AD A · AD B · AD H · AD L (as applicable)',
+      'Gas Safety (Installation & Use) Regs 1998'
+    ],
+    caveats: [b === 'listed' ? LBC_CAVEAT : null].filter(Boolean)
+  };
+}
+
+function verdictForElectrical() {
+  const b = state.b;
+  const work = state.q1;
+  if (b === 'dwelling') {
+    if (work === 'evcp') {
+      return {
+        tier: 'green',
+        headline: 'EV charge point — Part-P CPS self-cert',
+        summary: 'Domestic EV charge points (Part S 2022) self-cert via the existing Part-P CPS path (NICEIC / NAPIT / ELECSA / BESCA / Stroma). EAS 2024 introduces Level 3 EV competence from Oct 2026.',
+        scheme: ['niceic'],
+        docs: ['Part-P certificate (covers EVCP)', 'BS 7671 design + commissioning records', 'OZEV grant scheme records if claiming'],
+        citations: [...COMMON_CITATIONS, 'AD P · AD S (2022)', 'BS 7671:2018+A2:2022 (esp. Section 722)', 'EAS 2024'],
+        caveats: []
+      };
+    }
+    return {
+      tier: 'green',
+      headline: 'Part-P CPS self-cert sufficient',
+      summary: 'Dwelling electrical work is within Part P scope; NICEIC / NAPIT / ELECSA / BESCA / Stroma can self-certify.',
+      scheme: ['niceic'],
+      docs: ['Part-P certificate within 30 days', 'BS 7671 records', 'Keep certificate with property records'],
+      citations: [...COMMON_CITATIONS, 'AD P (dwellings only)', 'BS 7671:2018+A2:2022'],
+      caveats: []
+    };
+  }
+  if (b === 'hrb') {
+    return {
+      tier: 'red',
+      headline: 'Building Control + Gateway 2 — CPS not a substitute',
+      summary: 'HRBs: all electrical work folds into BSR Gateway 2.',
+      scheme: [],
+      docs: ['BSR Gateway 2 submission', 'BS 7671 design records', 'Part L commissioning evidence (non-domestic)'],
+      citations: [...COMMON_CITATIONS, 'BSA 2022 + HRB regs', 'BS 7671'],
+      caveats: [HRB_CAVEAT]
+    };
+  }
+  return {
+    tier: 'amber',
+    headline: 'Building Control required — but Sch 3 broader scope may help',
+    summary: 'Part P self-cert is dwellings-only — closed for commercial. However the same operators (NICEIC, etc.) have Sch 3 broader scope on non-domestic Parts A / B / C / F / L. Verify per scheme on the gov.uk register.',
+    scheme: ['niceic'],
+    docs: [
+      'Building Notice or Full Plans for the BR-engaging electrical work',
+      'BS 7671 always applies',
+      'Part L commissioning evidence for energy-related circuits',
+      'Live gov.uk register check on the contractor\'s non-domestic scope'
+    ],
+    citations: [
+      ...COMMON_CITATIONS,
+      'AD P (dwellings only) · AD L (non-domestic) · AD B (fire-alarm circuits)',
+      'BS 7671:2018+A2:2022'
+    ],
+    caveats: [
+      b === 'listed' ? LBC_CAVEAT : null,
+      work === 'evcp' ? { icon: '⚡', text: 'Commercial EVCP: full Building Control + BS 7671 + Part L. EAS 2024 mandatory Level 3 EV competence from Oct 2026.' } : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForMCS() {
+  const b = state.b;
+  const tech = state.q1;
+  const size = state.q2;
+  const thresholdLabels = {
+    pv:      'Solar PV: G98 / G99 grid limit (~3.68 kW / phase, ~50 kWp upper) per MIS 3002 v5.0',
+    hp:      'Heat pump: ≤ 45 kWth per MIS 3005',
+    biomass: 'Biomass: ≤ 45 kWth per MIS 3004'
+  };
+  if (size === 'over') {
+    return {
+      tier: 'red',
+      headline: 'Above MCS threshold — full Building Control + DNO',
+      summary: `Above the MCS size limit (${thresholdLabels[tech]}). Goes through full Building Control + DNO G99 application.`,
+      scheme: [],
+      docs: ['Building Notice or Full Plans application', 'DNO G99 application (PV / HP grid connection)', 'Part L commissioning'],
+      citations: [...COMMON_CITATIONS, 'AD L', 'ENA G98 / G99 grid connection codes'],
+      caveats: [
+        tech === 'hp' ? FGAS_CAVEAT : null,
+        b === 'listed' ? LBC_CAVEAT : null,
+        b === 'hrb' ? HRB_CAVEAT : null
+      ].filter(Boolean)
+    };
+  }
+  return {
+    tier: 'green',
+    headline: 'MCS self-cert sufficient (system-level)',
+    summary: `Within the MCS size threshold (${thresholdLabels[tech]}). MCS covers the system regardless of building type — but wider building works (penetrations, cabling routes, fire-rated junctions) still need Building Control consideration.`,
+    scheme: ['mcs'],
+    docs: [
+      'MCS installation certificate',
+      'MCS company registration verified',
+      'Coordination evidence with structural / fire / electrical disciplines'
+    ],
+    citations: [
+      ...COMMON_CITATIONS,
+      tech === 'pv' ? 'MIS 3002 v5.0 (Solar PV, 2025)' : (tech === 'hp' ? 'MIS 3005 (Heat Pump)' : 'MIS 3004 (Biomass)'),
+      'AD L'
+    ],
+    caveats: [
+      tech === 'hp' ? FGAS_CAVEAT : null,
+      b === 'hrb' ? HRB_CAVEAT : null,
+      b === 'listed' ? LBC_CAVEAT : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForAircon() {
+  const b = state.b;
+  return {
+    tier: 'amber',
+    headline: 'REFCOM (F-Gas) mandatory + Building Control likely',
+    summary: 'AC / refrigeration / refrigerant heat-pump work is governed by F-Gas (REFCOM) — a parallel statutory regime to Building Regulations. Neither route discharges the other.',
+    scheme: ['refcom'],
+    docs: [
+      'REFCOM company certificate',
+      'F-Gas leak-test + recovery records',
+      'Part L commissioning evidence for the BR-engaging element',
+      'Building Notice / Full Plans if structural / compartmentation / drainage engaged'
+    ],
+    citations: [
+      ...COMMON_CITATIONS,
+      'Regulation (EU) No 517/2014 (retained UK law)',
+      'Fluorinated Greenhouse Gases Regulations 2015 (as amended)',
+      'AD L'
+    ],
+    caveats: [
+      FGAS_CAVEAT,
+      b === 'hrb' ? HRB_CAVEAT : null,
+      b === 'listed' ? LBC_CAVEAT : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForSolidFuel() {
+  const b = state.b;
+  if (b === 'dwelling') {
+    return {
+      tier: 'green',
+      headline: 'HETAS self-cert sufficient (domestic)',
+      summary: 'Solid fuel / wood-burner / biomass appliance install in a dwelling is within HETAS scope.',
+      scheme: ['hetas'],
+      docs: ['HETAS certificate', 'Flue + chimney compliance evidence (AD J)', 'Carbon-monoxide alarm provision'],
+      citations: [...COMMON_CITATIONS, 'AD J — Combustion Appliances'],
+      caveats: [b === 'listed' ? LBC_CAVEAT : null].filter(Boolean)
+    };
+  }
+  return {
+    tier: 'amber',
+    headline: 'HETAS commercial scope is narrow — verify',
+    summary: 'HETAS has commercial scope but it is limited. Verify the specific authorisation on the gov.uk register; default route for non-dwelling is Building Control + AD J compliance.',
+    scheme: ['hetas'],
+    docs: ['HETAS certificate (where commercial scope applies)', 'Building Notice / Full Plans for non-covered elements', 'AD J flue / chimney evidence'],
+    citations: [...COMMON_CITATIONS, 'AD J', 'BR 2010 Sch 3 — HETAS scope'],
+    caveats: [
+      b === 'hrb' ? HRB_CAVEAT : null,
+      b === 'listed' ? LBC_CAVEAT : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForOil() {
+  const b = state.b;
+  if (b === 'dwelling') {
+    return {
+      tier: 'green',
+      headline: 'OFTEC self-cert sufficient (domestic)',
+      summary: 'Oil-fired appliance install / alteration in a dwelling is within OFTEC scope.',
+      scheme: ['oftec'],
+      docs: ['OFTEC certificate', 'Tank + bunding compliance', 'AD J flue compliance'],
+      citations: [...COMMON_CITATIONS, 'AD J — Combustion Appliances'],
+      caveats: [b === 'listed' ? LBC_CAVEAT : null].filter(Boolean)
+    };
+  }
+  return {
+    tier: 'amber',
+    headline: 'OFTEC commercial scope limited — verify',
+    summary: 'OFTEC has limited commercial scope. Verify on the gov.uk register; default for non-dwelling is Building Control + AD J / AD H (drainage if condensate).',
+    scheme: ['oftec'],
+    docs: ['OFTEC certificate where applicable', 'Building Notice / Full Plans for non-covered elements'],
+    citations: [...COMMON_CITATIONS, 'AD J · AD H', 'BR 2010 Sch 3 — OFTEC scope'],
+    caveats: [
+      b === 'hrb' ? HRB_CAVEAT : null,
+      b === 'listed' ? LBC_CAVEAT : null
+    ].filter(Boolean)
+  };
+}
+
+function verdictForPlumbing() {
+  const b = state.b;
+  if (b === 'dwelling') {
+    return {
+      tier: 'green',
+      headline: 'APHC / CIPHE / BESCA self-cert sufficient (domestic)',
+      summary: 'Domestic plumbing / heating / water work is within APHC / CIPHE / BESCA scope.',
+      scheme: ['aphc'],
+      docs: ['Scheme certificate', 'AD G (sanitation / water hygiene) compliance'],
+      citations: [...COMMON_CITATIONS, 'AD G · AD H', 'Water Supply (Water Fittings) Regs 1999'],
+      caveats: [b === 'listed' ? LBC_CAVEAT : null].filter(Boolean)
+    };
+  }
+  return {
+    tier: 'amber',
+    headline: 'Commercial scope limited — verify per scheme',
+    summary: 'Commercial scope is restricted; BESCA Commercial differs from BESCA Domestic. Verify on the register; default for non-dwelling is Building Control especially for boiler plant / cooling-tower / Part L energy interventions.',
+    scheme: ['aphc'],
+    docs: ['Scheme certificate where applicable', 'Building Notice / Full Plans for non-covered elements', 'AD L commissioning'],
+    citations: [...COMMON_CITATIONS, 'AD G · AD H · AD L', 'BR 2010 Sch 3 — APHC / CIPHE / BESCA scope'],
+    caveats: [
+      b === 'hrb' ? HRB_CAVEAT : null,
+      b === 'listed' ? LBC_CAVEAT : null
+    ].filter(Boolean)
+  };
+}
+
+/* ---------- Per-category follow-up questions ---------- */
+
+const QUESTIONS = {
+  windows: [null],
+  gas: [
+    null,
+    {
+      key: 'q1', q: 'Is it a like-for-like replacement?',
+      help: 'Same fuel, same flue location, same heat-output band.',
+      opts: [
+        { id: 'like', label: 'Yes — like-for-like', sub: 'Same fuel, flue, output band' },
+        { id: 'new',  label: 'No — new install or different unit', sub: 'New fuel, repositioned flue, etc.' }
+      ]
+    },
+    {
+      key: 'q2', q: 'Any knock-on engaging other Approved Document Parts?',
+      help: 'Structural opening, fire compartmentation, drainage, or wider energy-system refurb.',
+      opts: [
+        { id: 'none',       label: 'None — clean swap', sub: 'No structural / fire / drainage / Part L impact' },
+        { id: 'structural', label: 'Structural change', sub: 'New plinth, opening, support — Part A' },
+        { id: 'fire',       label: 'Fire compartmentation', sub: 'New flue penetration, cavity barrier — Part B' },
+        { id: 'drainage',   label: 'Drainage', sub: 'Condensate route — Part H' },
+        { id: 'partL',      label: 'Wider system refurb', sub: 'Heat-loss recalc, system Part L scope' },
+        { id: 'multiple',   label: 'Multiple of the above', sub: '' }
+      ]
+    }
+  ],
+  electrical: [
+    null,
+    {
+      key: 'q1', q: 'What kind of electrical work?',
+      opts: [
+        { id: 'general',   label: 'General fixed wiring', sub: 'New circuits, alterations, sockets' },
+        { id: 'evcp',      label: 'EV charge point install', sub: 'AD S — Part S since June 2022' },
+        { id: 'firealarm', label: 'Fire-alarm circuits', sub: 'Engages AD B — Sch 3 broader scope possible' },
+        { id: 'lighting',  label: 'Fixed lighting (energy)', sub: 'Engages AD L commissioning' }
+      ]
+    }
+  ],
+  mcs: [
+    null,
+    {
+      key: 'q1', q: 'Which microgeneration technology?',
+      opts: [
+        { id: 'pv',      label: 'Solar PV', sub: 'Roof-mounted or ground-mounted' },
+        { id: 'hp',      label: 'Heat pump (ASHP / GSHP)', sub: 'Refrigerant — see F-Gas note' },
+        { id: 'biomass', label: 'Biomass', sub: 'Wood-pellet / log / chip boiler' }
+      ]
+    },
+    {
+      key: 'q2', q: 'Within the MCS size threshold?',
+      help: 'PV ~50 kWp upper · HP ≤ 45 kWth · Biomass ≤ 45 kWth.',
+      opts: [
+        { id: 'within', label: 'Within threshold', sub: 'MCS-eligible' },
+        { id: 'over',   label: 'Above threshold', sub: 'Outside MCS — full BC + DNO' }
+      ]
+    }
+  ],
+  aircon: [null],
+  solidfuel: [null],
+  oil: [null],
+  plumbing: [null]
+};
+
+/* ---------- DOM helpers ---------- */
+
+function el(tag, props = {}, children = []) {
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => {
+    if (k === 'class') e.className = v;
+    else if (k === 'onclick') e.onclick = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v);
+  });
+  (Array.isArray(children) ? children : [children]).forEach(c => {
+    if (c == null) return;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  });
+  return e;
+}
+
+/* ---------- Renderers ---------- */
+
+function renderBreadcrumb() {
+  const wrap = el('div', { class: 'breadcrumb' });
+  const cat = CATEGORIES.find(c => c.id === state.cat);
+  const b   = BUILDING_TYPES.find(x => x.id === state.b);
+  if (cat) wrap.appendChild(el('span', { class: 'crumb' + (state.b ? '' : ' active') }, cat.label));
+  if (b)   {
+    const hasMore = (QUESTIONS[state.cat] || []).length > 1;
+    wrap.appendChild(el('span', { class: 'crumb' + (hasMore && !state.q1 ? ' active' : '') }, b.label));
+  }
+  return wrap;
+}
+
+function renderStep(stepNum, totalSteps, title, help, items, valKey) {
+  const panel = el('div', { class: 'panel' });
+  const meta = el('div', { class: 'step-meta' });
+  meta.appendChild(el('div', { class: 'branch-tag' }, 'Self-certification check'));
+  meta.appendChild(el('div', {}, `Step ${stepNum} of ${totalSteps}`));
+  panel.appendChild(meta);
+  panel.appendChild(el('h2', { class: 'step-title' }, title));
+  if (help) panel.appendChild(el('div', { class: 'step-help' }, help));
+  const grid = el('div', { class: 'grid' });
+  items.forEach(item => {
+    grid.appendChild(el('button', {
+      class: 'opt',
+      onclick: () => setState(valKey, item.id)
+    }, [
+      item.icon ? el('div', { class: 'opt-icon' }, item.icon) : null,
+      el('div', { class: 'opt-label' }, item.label),
+      item.sub ? el('div', { class: 'opt-sub' }, item.sub) : null
+    ]));
+  });
+  panel.appendChild(grid);
+  if (state.cat) {
+    const back = el('div', { class: 'btn-row' });
+    back.appendChild(el('button', { class: 'btn secondary', onclick: () => stepBack() }, 'Back'));
+    back.appendChild(el('button', { class: 'btn secondary', onclick: reset }, 'Start again'));
+    panel.appendChild(back);
+  }
+  return panel;
+}
+
+function stepBack() {
+  for (let i = ORDER.length - 1; i >= 0; i--) {
+    if (state[ORDER[i]] != null) {
+      state[ORDER[i]] = null;
+      saveState();
+      render();
+      return;
+    }
+  }
+}
+
+function getVerdict() {
+  const fn = {
+    windows: verdictForWindows,
+    gas: verdictForGas,
+    electrical: verdictForElectrical,
+    mcs: verdictForMCS,
+    aircon: verdictForAircon,
+    solidfuel: verdictForSolidFuel,
+    oil: verdictForOil,
+    plumbing: verdictForPlumbing
+  }[state.cat];
+  return fn ? fn() : null;
+}
+
+function renderVerdict() {
+  const v = getVerdict();
+  if (!v) return el('div');
+  const card = el('div', { class: 'verdict ' + v.tier });
+  const labelText = v.tier === 'green' ? 'Self-cert sufficient' : (v.tier === 'amber' ? 'Mixed route' : 'Building Control required');
+  card.appendChild(el('div', { class: 'verdict-label' }, labelText));
+  card.appendChild(el('h2', { class: 'verdict-headline' }, v.headline));
+  card.appendChild(el('p', { class: 'verdict-summary' }, v.summary));
+
+  const grid = el('div', { class: 'meta-grid' });
+
+  const schemeBlock = el('div', { class: 'meta-block' });
+  schemeBlock.appendChild(el('div', { class: 'meta-label' }, 'Relevant scheme(s)'));
+  if (v.scheme && v.scheme.length) {
+    const ul = el('ul', { class: 'tight' });
+    v.scheme.forEach(s => {
+      const info = SCHEME_INFO[s];
+      if (!info) return;
+      const li = el('li');
+      const a = el('a', { href: info.url, target: '_blank', rel: 'noopener' }, info.name);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    schemeBlock.appendChild(ul);
+  } else {
+    schemeBlock.appendChild(el('div', { class: 'meta-content' }, 'No CPS path — Building Control route only.'));
+  }
+  grid.appendChild(schemeBlock);
+
+  const docsBlock = el('div', { class: 'meta-block' });
+  docsBlock.appendChild(el('div', { class: 'meta-label' }, 'Documentation to keep'));
+  const dul = el('ul', { class: 'tight' });
+  v.docs.forEach(d => dul.appendChild(el('li', {}, d)));
+  docsBlock.appendChild(dul);
+  grid.appendChild(docsBlock);
+
+  card.appendChild(grid);
+
+  const cit = el('div', { class: 'citations' });
+  cit.appendChild(el('div', { class: 'citations-label' }, 'Regulatory basis'));
+  const cul = el('ul');
+  v.citations.forEach(c => cul.appendChild(el('li', {}, c)));
+  cit.appendChild(cul);
+  card.appendChild(cit);
+
+  v.caveats.forEach(cv => {
+    const row = el('div', { class: 'caveat-row' }, [
+      el('span', { class: 'cv-icon' }, cv.icon),
+      el('div', {}, cv.text)
+    ]);
+    card.appendChild(row);
+  });
+
+  card.appendChild(el('div', { class: 'disclaimer', html: '<strong>Important.</strong> This result is indicative only. CPS scope is set by the scheme operator and can change — always verify on the official register before relying on a scheme. For Higher-Risk Buildings, Gateway 2 supersedes any CPS path.' }));
+
+  const actions = el('div', { class: 'btn-row' }, [
+    el('button', { class: 'btn secondary', onclick: reset }, 'Start again'),
+    el('button', { class: 'btn', onclick: () => window.print() }, 'Print or save as PDF')
+  ]);
+  card.appendChild(actions);
+
+  return card;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const qs = QUESTIONS[state.cat] || [];
+  const totalSteps = 2 + (qs.length - 1); // building type counts as step 2; q1, q2 add
+
+  if (!state.cat) {
+    document.getElementById('hero').classList.remove('hidden');
+    app.appendChild(renderStep(1, '—', 'Pick the work category',
+      'What kind of installation are you assessing?',
+      CATEGORIES, 'cat'));
+    return;
+  }
+
+  document.getElementById('hero').classList.add('hidden');
+  app.appendChild(renderBreadcrumb());
+
+  if (!state.b) {
+    app.appendChild(renderStep(2, totalSteps, 'Building type?',
+      'The dwelling vs non-dwelling distinction is the single most important branch under CPS.',
+      BUILDING_TYPES, 'b'));
+    return;
+  }
+
+  const q1 = qs[1];
+  if (q1 && !state.q1) {
+    app.appendChild(renderStep(3, totalSteps, q1.q, q1.help, q1.opts, q1.key));
+    return;
+  }
+  const q2 = qs[2];
+  if (q2 && !state.q2) {
+    app.appendChild(renderStep(4, totalSteps, q2.q, q2.help, q2.opts, q2.key));
+    return;
+  }
+
+  app.appendChild(renderVerdict());
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Init ---------- */
+loadState();
+render();
+</script>
+
+</body>
+</html>
